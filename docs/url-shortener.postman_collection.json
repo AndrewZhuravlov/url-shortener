@@ -1,0 +1,155 @@
+{
+	"info": {
+		"name": "URL Shortener API",
+		"_postman_id": "0a3d9d6a-84f2-4e11-9b8a-6e52f3a6b2a0",
+		"description": "Manual API tests for auth, links CRUD flow, search, pagination and redirect.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:3001" },
+		{ "key": "email", "value": "qa.user@example.com" },
+		{ "key": "password", "value": "StrongPassw0rd!" },
+		{ "key": "token", "value": "" },
+		{ "key": "code", "value": "" }
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register user",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/register"
+					}
+				},
+				{
+					"name": "Login (save token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.access_token) pm.collectionVariables.set('token', json.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/login"
+					}
+				},
+				{
+					"name": "Login wrong password (401)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"WrongPassw0rd!\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Links",
+			"item": [
+				{
+					"name": "Create short link (save code)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.code) pm.collectionVariables.set('code', json.code);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"originalUrl\": \"https://example.com/path-1\"\n}"
+						},
+						"url": "{{baseUrl}}/links"
+					}
+				},
+				{
+					"name": "Create second link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"originalUrl\": \"https://example.com/another-path\"\n}"
+						},
+						"url": "{{baseUrl}}/links"
+					}
+				},
+				{
+					"name": "List links",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+						"url": "{{baseUrl}}/links"
+					}
+				},
+				{
+					"name": "List links with search",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+						"url": "{{baseUrl}}/links?search=another"
+					}
+				},
+				{
+					"name": "List links with pagination",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+						"url": "{{baseUrl}}/links?offset=0&limit=1"
+					}
+				},
+				{
+					"name": "Redirect by code (302)",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/links/{{code}}"
+					}
+				},
+				{
+					"name": "Redirect unknown code (404)",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/links/unknown1"
+					}
+				}
+			]
+		}
+	]
+}

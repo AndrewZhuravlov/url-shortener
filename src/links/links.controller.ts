@@ -2,9 +2,9 @@ import { Body, Controller, Get, Param, Post, Query, Redirect, UseGuards } from '
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.type';
-import type { CreateLinkDto } from './dto/create-link.dto';
+import { CreateLinkDto } from './dto/create-link.dto';
 import { LinkListItemDto } from './dto/link-list-item.dto';
-import type { ListLinksQueryDto } from './dto/list-links.query.dto';
+import { ListLinksQueryDto } from './dto/list-links.query.dto';
 import type { Link } from './entities/link.entity';
 import { LinksService } from './links.service';
 

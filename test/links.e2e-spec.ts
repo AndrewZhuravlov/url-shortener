@@ -163,4 +163,10 @@ describe('Links module (e2e)', () => {
 			.expect(302)
 			.expect('Location', 'https://example.com/redirect-target');
 	});
+
+	it('returns 404 for unknown short code', async () => {
+		const app = getApp();
+
+		await request(app.getHttpServer()).get('/links/unknown1').expect(404);
+	});
 });

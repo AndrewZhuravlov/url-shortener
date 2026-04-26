@@ -24,7 +24,14 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: secretpassword
       DB_DATABASE: url_shortener
-      JWT_SECRET: dummy_secret_for_now
+      JWT_SECRET: dummy_secret_for_now_change_me
+      JWT_EXPIRES_IN: 1h
+      LOG_LEVEL: info
+      BCRYPT_ROUNDS: 12
+      LINK_CODE_ALPHABET: 0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+      LINK_CODE_LENGTH: 7
+      LINK_CODE_MAX_ATTEMPTS: 5
+      LINK_BASE_URL: http://localhost:3001
     depends_on:
       - db
 

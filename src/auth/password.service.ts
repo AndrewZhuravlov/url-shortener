@@ -1,12 +1,17 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { compare, hash } from 'bcrypt';
 
 @Injectable()
 export class PasswordService {
-	private static readonly SALT_ROUNDS = 12;
+	private readonly saltRounds: number;
+
+	constructor(private readonly configService: ConfigService) {
+		this.saltRounds = this.configService.getOrThrow<number>('security.BCRYPT_ROUNDS');
+	}
 
 	hash(plainPassword: string) {
-		return hash(plainPassword, PasswordService.SALT_ROUNDS);
+		return hash(plainPassword, this.saltRounds);
 	}
 
 	compare(plainPassword: string, passwordHash: string) {

@@ -1,10 +1,29 @@
+import { ConfigService } from '@nestjs/config';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { PasswordService } from './password.service';
 
 describe('PasswordService', () => {
 	let service: PasswordService;
 
-	beforeEach(() => {
-		service = new PasswordService();
+	beforeEach(async () => {
+		const module: TestingModule = await Test.createTestingModule({
+			providers: [
+				PasswordService,
+				{
+					provide: ConfigService,
+					useValue: {
+						getOrThrow: vi.fn((key: string) => {
+							if (key === 'security.BCRYPT_ROUNDS') {
+								return 12;
+							}
+							throw new Error(`Unexpected config key: ${key}`);
+						}),
+					},
+				},
+			],
+		}).compile();
+
+		service = module.get<PasswordService>(PasswordService);
 	});
 
 	describe('hash', () => {

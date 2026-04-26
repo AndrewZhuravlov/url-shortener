@@ -1,11 +1,13 @@
 import { plainToInstance, Type } from 'class-transformer';
 import {
 	IsEnum,
+	IsIn,
 	IsInt,
 	IsNotEmpty,
 	IsNumber,
 	IsPositive,
 	IsString,
+	IsUrl,
 	Matches,
 	Max,
 	Min,
@@ -51,6 +53,14 @@ class AppConfig {
 	@IsString()
 	@IsNotEmpty()
 	JWT_SECRET: string;
+
+	@IsString()
+	@IsNotEmpty()
+	JWT_EXPIRES_IN: string;
+
+	@IsString()
+	@IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+	LOG_LEVEL: string;
 }
 
 class LinksConfig {
@@ -68,6 +78,19 @@ class LinksConfig {
 	@Min(1)
 	@Max(10)
 	MAX_CODE_ATTEMPTS: number;
+
+	@IsUrl({
+		require_protocol: true,
+		require_tld: false,
+	})
+	BASE_URL: string;
+}
+
+class SecurityConfig {
+	@IsInt()
+	@Min(4)
+	@Max(16)
+	BCRYPT_ROUNDS: number;
 }
 
 export class RootConfig {
@@ -82,6 +105,10 @@ export class RootConfig {
 	@ValidateNested()
 	@Type(() => LinksConfig)
 	links: LinksConfig;
+
+	@ValidateNested()
+	@Type(() => SecurityConfig)
+	security: SecurityConfig;
 }
 
 export function validate(rawConfig: Record<string, unknown>) {
@@ -90,6 +117,8 @@ export function validate(rawConfig: Record<string, unknown>) {
 			NODE_ENV: rawConfig.NODE_ENV,
 			PORT: rawConfig.PORT,
 			JWT_SECRET: rawConfig.JWT_SECRET,
+			JWT_EXPIRES_IN: rawConfig.JWT_EXPIRES_IN,
+			LOG_LEVEL: rawConfig.LOG_LEVEL,
 		},
 		db: {
 			HOST: rawConfig.DB_HOST,
@@ -102,6 +131,10 @@ export function validate(rawConfig: Record<string, unknown>) {
 			CODE_ALPHABET: rawConfig.LINK_CODE_ALPHABET,
 			CODE_LENGTH: rawConfig.LINK_CODE_LENGTH,
 			MAX_CODE_ATTEMPTS: rawConfig.LINK_CODE_MAX_ATTEMPTS,
+			BASE_URL: rawConfig.LINK_BASE_URL,
+		},
+		security: {
+			BCRYPT_ROUNDS: rawConfig.BCRYPT_ROUNDS,
 		},
 	};
 
