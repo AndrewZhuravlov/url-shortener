@@ -9,9 +9,15 @@ export async function setup(): Promise<void> {
 		.withPassword('test')
 		.start();
 
-	process.env.DATABASE_URL =
-		`postgresql://${pgContainer.getUsername()}:${pgContainer.getPassword()}` +
-		`@${pgContainer.getHost()}:${pgContainer.getMappedPort(5432)}/${pgContainer.getDatabase()}`;
+	process.env.DB_HOST = pgContainer.getHost();
+	process.env.DB_PORT = pgContainer.getMappedPort(5432).toString();
+	process.env.DB_USERNAME = pgContainer.getUsername();
+	process.env.DB_PASSWORD = pgContainer.getPassword();
+	process.env.DB_DATABASE = pgContainer.getDatabase();
+
+	process.env.NODE_ENV = 'test';
+	process.env.PORT = '3000';
+	process.env.JWT_SECRET = 'test_secret';
 }
 
 export async function teardown(): Promise<void> {

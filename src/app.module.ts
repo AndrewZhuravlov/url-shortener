@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { Environment } from './common/enums/environment.enum';
 import { validate } from './env.validation';
 
 @Module({
@@ -10,6 +12,23 @@ import { validate } from './env.validation';
 		ConfigModule.forRoot({
 			isGlobal: true,
 			validate,
+		}),
+		LoggerModule.forRootAsync({
+			imports: [ConfigModule],
+			inject: [ConfigService],
+			useFactory: (configService: ConfigService) => ({
+				pinoHttp: {
+					transport:
+						configService.get('app.NODE_ENV') !== Environment.Production
+							? {
+									target: 'pino-pretty',
+									options: {
+										singleLine: true,
+									},
+								}
+							: undefined,
+				},
+			}),
 		}),
 		TypeOrmModule.forRootAsync({
 			imports: [ConfigModule],
