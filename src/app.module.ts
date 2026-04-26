@@ -2,8 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerModule } from 'nestjs-pino';
+import { AppController } from './app.controller';
+import { AuthModule } from './auth/auth.module';
 import { Environment } from './common/enums/environment.enum';
 import { validate } from './env.validation';
+import { UsersModule } from './users/users.module';
 
 @Module({
 	imports: [
@@ -46,8 +49,10 @@ import { validate } from './env.validation';
 				};
 			},
 		}),
+		UsersModule,
+		AuthModule,
 	],
-	controllers: [],
+	controllers: [AppController],
 	providers: [],
 })
 export class AppModule {}
