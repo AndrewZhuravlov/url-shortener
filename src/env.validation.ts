@@ -1,10 +1,12 @@
 import { plainToInstance, Type } from 'class-transformer';
 import {
 	IsEnum,
+	IsInt,
 	IsNotEmpty,
 	IsNumber,
 	IsPositive,
 	IsString,
+	Matches,
 	Max,
 	Min,
 	ValidateNested,
@@ -51,6 +53,23 @@ class AppConfig {
 	JWT_SECRET: string;
 }
 
+class LinksConfig {
+	@IsString()
+	@IsNotEmpty()
+	@Matches(/^[0-9A-Za-z]+$/)
+	CODE_ALPHABET: string;
+
+	@IsInt()
+	@Min(4)
+	@Max(16)
+	CODE_LENGTH: number;
+
+	@IsInt()
+	@Min(1)
+	@Max(10)
+	MAX_CODE_ATTEMPTS: number;
+}
+
 export class RootConfig {
 	@ValidateNested()
 	@Type(() => AppConfig)
@@ -59,6 +78,10 @@ export class RootConfig {
 	@ValidateNested()
 	@Type(() => DatabaseConfig)
 	db: DatabaseConfig;
+
+	@ValidateNested()
+	@Type(() => LinksConfig)
+	links: LinksConfig;
 }
 
 export function validate(rawConfig: Record<string, unknown>) {
@@ -74,6 +97,11 @@ export function validate(rawConfig: Record<string, unknown>) {
 			USERNAME: rawConfig.DB_USERNAME,
 			PASSWORD: rawConfig.DB_PASSWORD,
 			DATABASE: rawConfig.DB_DATABASE,
+		},
+		links: {
+			CODE_ALPHABET: rawConfig.LINK_CODE_ALPHABET,
+			CODE_LENGTH: rawConfig.LINK_CODE_LENGTH,
+			MAX_CODE_ATTEMPTS: rawConfig.LINK_CODE_MAX_ATTEMPTS,
 		},
 	};
 

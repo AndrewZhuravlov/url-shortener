@@ -18,6 +18,9 @@ export async function setup(): Promise<void> {
 	process.env.NODE_ENV = 'test';
 	process.env.PORT = '3000';
 	process.env.JWT_SECRET = 'test_secret';
+	process.env.LINK_CODE_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+	process.env.LINK_CODE_LENGTH = '7';
+	process.env.LINK_CODE_MAX_ATTEMPTS = '5';
 }
 
 export async function teardown(): Promise<void> {
