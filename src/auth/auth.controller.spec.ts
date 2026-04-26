@@ -43,4 +43,23 @@ describe('AuthController', () => {
 			expect(result).toEqual(expected);
 		});
 	});
+
+	describe('login', () => {
+		it('delegates to authService.login', async () => {
+			const dto: AuthCredentialsDto = {
+				email: 'john@example.com',
+				password: 'StrongPassw0rd!',
+			};
+			const expected = {
+				access_token: 'jwt-token',
+			};
+
+			authService.login.mockResolvedValue(expected as never);
+
+			const result = await controller.login(dto);
+
+			expect(authService.login).toHaveBeenCalledWith(dto);
+			expect(result).toEqual(expected);
+		});
+	});
 });

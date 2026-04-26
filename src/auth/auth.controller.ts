@@ -10,4 +10,9 @@ export class AuthController {
 	register(@Body() registerDto: AuthCredentialsDto) {
 		return this.authService.register(registerDto);
 	}
+
+	@Post('login')
+	login(@Body() loginDto: AuthCredentialsDto) {
+		return this.authService.login(loginDto);
+	}
 }

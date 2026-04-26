@@ -1,4 +1,6 @@
 import { createMock, type DeepMocked } from '@golevelup/ts-vitest';
+import { UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getLoggerToken, PinoLogger } from 'nestjs-pino';
 import { UsersService } from '../users/users.service';
@@ -8,6 +10,7 @@ import { PasswordService } from './password.service';
 describe('AuthService', () => {
 	let service: AuthService;
 	let usersService: DeepMocked<UsersService>;
+	let jwtService: DeepMocked<JwtService>;
 	let passwordService: DeepMocked<PasswordService>;
 
 	beforeEach(async () => {
@@ -17,6 +20,10 @@ describe('AuthService', () => {
 				{
 					provide: UsersService,
 					useValue: createMock<UsersService>(),
+				},
+				{
+					provide: JwtService,
+					useValue: createMock<JwtService>(),
 				},
 				{
 					provide: PasswordService,
@@ -31,6 +38,7 @@ describe('AuthService', () => {
 
 		service = module.get<AuthService>(AuthService);
 		usersService = module.get(UsersService);
+		jwtService = module.get(JwtService);
 		passwordService = module.get(PasswordService);
 	});
 
@@ -61,6 +69,54 @@ describe('AuthService', () => {
 				email: dto.email,
 				createdAt: now,
 			});
+		});
+	});
+
+	describe('login', () => {
+		const dto = {
+			email: 'john@example.com',
+			password: 'StrongPassw0rd!',
+		};
+
+		it('returns access token for valid credentials', async () => {
+			usersService.findByEmail.mockResolvedValue({
+				id: 'user-id-1',
+				email: dto.email,
+				password: 'hashed_password',
+			} as never);
+			passwordService.compare.mockResolvedValue(true);
+			jwtService.signAsync.mockResolvedValue('jwt-token');
+
+			const result = await service.login(dto);
+
+			expect(usersService.findByEmail).toHaveBeenCalledWith(dto.email);
+			expect(passwordService.compare).toHaveBeenCalledWith(dto.password, 'hashed_password');
+			expect(jwtService.signAsync).toHaveBeenCalledWith({
+				user_id: 'user-id-1',
+			});
+			expect(result).toEqual({
+				access_token: 'jwt-token',
+			});
+		});
+
+		it('throws UnauthorizedException when user does not exist', async () => {
+			usersService.findByEmail.mockResolvedValue(null);
+
+			await expect(service.login(dto)).rejects.toThrow(UnauthorizedException);
+			expect(passwordService.compare).not.toHaveBeenCalled();
+			expect(jwtService.signAsync).not.toHaveBeenCalled();
+		});
+
+		it('throws UnauthorizedException when password is invalid', async () => {
+			usersService.findByEmail.mockResolvedValue({
+				id: 'user-id-1',
+				email: dto.email,
+				password: 'hashed_password',
+			} as never);
+			passwordService.compare.mockResolvedValue(false);
+
+			await expect(service.login(dto)).rejects.toThrow(UnauthorizedException);
+			expect(jwtService.signAsync).not.toHaveBeenCalled();
 		});
 	});
 });

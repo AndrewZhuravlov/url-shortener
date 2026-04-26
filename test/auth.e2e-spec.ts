@@ -58,4 +58,46 @@ describe('Auth module (e2e)', () => {
 			);
 		});
 	});
+
+	describe('/auth/login (POST)', () => {
+		it('returns access token for valid credentials', async () => {
+			const app = getApp();
+			const email = `login_${Date.now()}@example.com`;
+			const password = 'StrongPassw0rd!';
+
+			await request(app.getHttpServer()).post('/auth/register').send({
+				email,
+				password,
+			});
+
+			const response = await request(app.getHttpServer())
+				.post('/auth/login')
+				.send({
+					email,
+					password,
+				})
+				.expect(201);
+
+			expect(response.body).toEqual(
+				expect.objectContaining({
+					access_token: expect.any(String),
+				}),
+			);
+		});
+
+		it('returns 401 for invalid credentials', async () => {
+			const app = getApp();
+			const email = `invalid_${Date.now()}@example.com`;
+
+			const response = await request(app.getHttpServer())
+				.post('/auth/login')
+				.send({
+					email,
+					password: 'WrongPassw0rd!',
+				})
+				.expect(401);
+
+			expect(response.body.message).toBe('Invalid credentials');
+		});
+	});
 });
