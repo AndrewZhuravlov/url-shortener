@@ -2,6 +2,7 @@ import {
 	Column,
 	CreateDateColumn,
 	Entity,
+	Index,
 	JoinColumn,
 	ManyToOne,
 	PrimaryGeneratedColumn,
@@ -10,6 +11,8 @@ import {
 import { User } from '../../users/entities/user.entity';
 
 @Entity('links')
+@Index('idx_links_user_created_at', ['userId', 'createdAt'])
+@Index('idx_links_user_code', ['userId', 'code'])
 export class Link {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;

@@ -50,4 +50,92 @@ describe('Links module (e2e)', () => {
 			}),
 		);
 	});
+
+	it('returns only authenticated user links ordered by latest first', async () => {
+		const app = getApp();
+		const userA = {
+			email: `links_list_a_${Date.now()}@example.com`,
+			password: 'StrongPassw0rd!',
+		};
+		const userB = {
+			email: `links_list_b_${Date.now()}@example.com`,
+			password: 'StrongPassw0rd!',
+		};
+
+		await request(app.getHttpServer()).post('/auth/register').send(userA);
+		await request(app.getHttpServer()).post('/auth/register').send(userB);
+
+		const loginA = await request(app.getHttpServer()).post('/auth/login').send(userA);
+		const loginB = await request(app.getHttpServer()).post('/auth/login').send(userB);
+		const tokenA = loginA.body.access_token as string;
+		const tokenB = loginB.body.access_token as string;
+
+		await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${tokenA}`)
+			.send({ originalUrl: 'https://example.com/a-first' })
+			.expect(201);
+
+		await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${tokenB}`)
+			.send({ originalUrl: 'https://example.com/b-only' })
+			.expect(201);
+
+		await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${tokenA}`)
+			.send({ originalUrl: 'https://example.com/a-second' })
+			.expect(201);
+
+		const response = await request(app.getHttpServer())
+			.get('/links')
+			.set('Authorization', `Bearer ${tokenA}`)
+			.expect(200);
+
+		expect(Array.isArray(response.body)).toBe(true);
+		expect(response.body).toHaveLength(2);
+		expect(response.body[0].originalUrl).toBe('https://example.com/a-second');
+		expect(response.body[1].originalUrl).toBe('https://example.com/a-first');
+		expect(response.body[0].userId).toBeUndefined();
+		expect(response.body[0].updatedAt).toBeUndefined();
+	});
+
+	it('supports offset pagination in links list', async () => {
+		const app = getApp();
+		const user = {
+			email: `links_page_${Date.now()}@example.com`,
+			password: 'StrongPassw0rd!',
+		};
+
+		await request(app.getHttpServer()).post('/auth/register').send(user);
+		const login = await request(app.getHttpServer()).post('/auth/login').send(user);
+		const token = login.body.access_token as string;
+
+		await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${token}`)
+			.send({ originalUrl: 'https://example.com/p1' })
+			.expect(201);
+		await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${token}`)
+			.send({ originalUrl: 'https://example.com/p2' })
+			.expect(201);
+		await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${token}`)
+			.send({ originalUrl: 'https://example.com/p3' })
+			.expect(201);
+
+		const response = await request(app.getHttpServer())
+			.get('/links?offset=1&limit=1')
+			.set('Authorization', `Bearer ${token}`)
+			.expect(200);
+
+		expect(response.body).toHaveLength(1);
+		expect(response.body[0].originalUrl).toBe('https://example.com/p2');
+		expect(response.body[0].userId).toBeUndefined();
+		expect(response.body[0].updatedAt).toBeUndefined();
+	});
 });

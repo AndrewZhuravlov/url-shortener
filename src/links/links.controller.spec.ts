@@ -41,4 +41,46 @@ describe('LinksController', () => {
 		expect(linksService.create).toHaveBeenCalledWith(dto, 'user-1');
 		expect(result).toEqual(expected);
 	});
+
+	it('delegates links list retrieval to linksService with current user id', async () => {
+		const user = {
+			user_id: 'user-1',
+		};
+		const query = {
+			offset: 10,
+			limit: 5,
+			search: 'example',
+		};
+		const serviceResult = [
+			{
+				id: 'link-2',
+				code: 'Ab3xP9q',
+				originalUrl: 'https://example.com/a',
+				userId: 'user-1',
+				createdAt: new Date('2026-01-01T00:00:00.000Z'),
+				updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+			},
+			{
+				id: 'link-1',
+				code: 'Zz8kLm1',
+				originalUrl: 'https://example.com/b',
+				userId: 'user-1',
+				createdAt: new Date('2026-01-01T00:00:00.000Z'),
+				updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+			},
+		];
+		const expected = serviceResult.map(({ id, code, originalUrl, createdAt }) => ({
+			id,
+			code,
+			originalUrl,
+			createdAt,
+		}));
+
+		linksService.findAllByUserId.mockResolvedValue(serviceResult as never);
+
+		const result = await controller.findAll(user, query);
+
+		expect(linksService.findAllByUserId).toHaveBeenCalledWith('user-1', 10, 5, 'example');
+		expect(result).toEqual(expected);
+	});
 });

@@ -15,7 +15,9 @@ export function setupE2EApp() {
 	});
 
 	afterAll(async () => {
-		await app.close();
+		if (app) {
+			await app.close();
+		}
 	});
 
 	return {

@@ -2,7 +2,7 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { PostgresErrorCode } from '../common/enums/postgres-error-code.enum';
 import type { CreateLinkDto } from './dto/create-link.dto';
 import { Link } from './entities/link.entity';
@@ -70,5 +70,22 @@ export class LinksService {
 			'Exhausted short code generation attempts',
 		);
 		throw new ServiceUnavailableException('Failed to generate unique short code, please retry');
+	}
+
+	async findAllByUserId(userId: string, offset = 0, limit = 20, search?: string): Promise<Link[]> {
+		const normalizedSearch = search?.trim();
+		const where = normalizedSearch
+			? [
+					{ userId, code: ILike(`%${normalizedSearch}%`) },
+					{ userId, originalUrl: ILike(`%${normalizedSearch}%`) },
+				]
+			: { userId };
+
+		return this.linksRepository.find({
+			where,
+			order: { createdAt: 'DESC' },
+			skip: offset,
+			take: limit,
+		});
 	}
 }
