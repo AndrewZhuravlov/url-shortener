@@ -1,5 +1,5 @@
 import { createMock, type DeepMocked } from '@golevelup/ts-vitest';
-import { ServiceUnavailableException } from '@nestjs/common';
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -175,5 +175,31 @@ describe('LinksService', () => {
 			take: 20,
 		});
 		expect(result).toEqual(expected);
+	});
+
+	it('returns link by short code', async () => {
+		const expected = {
+			id: 'link-1',
+			code: 'Ab3xP9q',
+			originalUrl: 'https://example.com/target',
+			userId: 'user-1',
+		} as Link;
+		repository.findOne.mockResolvedValue(expected);
+
+		const result = await service.findByCode('Ab3xP9q');
+
+		expect(repository.findOne).toHaveBeenCalledWith({
+			where: { code: 'Ab3xP9q' },
+		});
+		expect(result).toEqual(expected);
+	});
+
+	it('throws NotFoundException when short code does not exist', async () => {
+		repository.findOne.mockResolvedValue(null);
+
+		await expect(service.findByCode('missing')).rejects.toThrow(NotFoundException);
+		expect(repository.findOne).toHaveBeenCalledWith({
+			where: { code: 'missing' },
+		});
 	});
 });

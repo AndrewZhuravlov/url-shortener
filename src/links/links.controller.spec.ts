@@ -83,4 +83,20 @@ describe('LinksController', () => {
 		expect(linksService.findAllByUserId).toHaveBeenCalledWith('user-1', 10, 5, 'example');
 		expect(result).toEqual(expected);
 	});
+
+	it('returns redirect response object for public code lookup', async () => {
+		linksService.findByCode.mockResolvedValue({
+			id: 'link-1',
+			code: 'Ab3xP9q',
+			originalUrl: 'https://example.com/target',
+			userId: 'user-1',
+			createdAt: new Date('2026-01-01T00:00:00.000Z'),
+			updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+		} as never);
+
+		const result = await controller.redirectToOriginalUrl('Ab3xP9q');
+
+		expect(linksService.findByCode).toHaveBeenCalledWith('Ab3xP9q');
+		expect(result).toEqual({ url: 'https://example.com/target' });
+	});
 });

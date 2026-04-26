@@ -138,4 +138,29 @@ describe('Links module (e2e)', () => {
 		expect(response.body[0].userId).toBeUndefined();
 		expect(response.body[0].updatedAt).toBeUndefined();
 	});
+
+	it('redirects to original url by short code', async () => {
+		const app = getApp();
+		const user = {
+			email: `links_redirect_${Date.now()}@example.com`,
+			password: 'StrongPassw0rd!',
+		};
+
+		await request(app.getHttpServer()).post('/auth/register').send(user);
+		const login = await request(app.getHttpServer()).post('/auth/login').send(user);
+		const token = login.body.access_token as string;
+
+		const created = await request(app.getHttpServer())
+			.post('/links')
+			.set('Authorization', `Bearer ${token}`)
+			.send({ originalUrl: 'https://example.com/redirect-target' })
+			.expect(201);
+
+		const code = created.body.code as string;
+
+		await request(app.getHttpServer())
+			.get(`/links/${code}`)
+			.expect(302)
+			.expect('Location', 'https://example.com/redirect-target');
+	});
 });

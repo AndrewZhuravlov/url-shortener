@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
@@ -87,5 +87,17 @@ export class LinksService {
 			skip: offset,
 			take: limit,
 		});
+	}
+
+	async findByCode(code: string): Promise<Link> {
+		const link = await this.linksRepository.findOne({
+			where: { code },
+		});
+
+		if (!link) {
+			throw new NotFoundException('Short link not found');
+		}
+
+		return link;
 	}
 }

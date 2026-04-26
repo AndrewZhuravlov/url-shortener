@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Redirect, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.type';
@@ -24,6 +24,16 @@ export class LinksController {
 		return this.linksService
 			.findAllByUserId(user.user_id, query.offset, query.limit, query.search)
 			.then((links) => links.map((link) => this.toListItemDto(link)));
+	}
+
+	@Get(':code')
+	@Redirect(undefined, 302)
+	async redirectToOriginalUrl(@Param('code') code: string) {
+		const link = await this.linksService.findByCode(code);
+
+		return {
+			url: link.originalUrl,
+		};
 	}
 
 	private toListItemDto(link: Link): LinkListItemDto {

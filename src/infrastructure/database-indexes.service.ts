@@ -7,6 +7,7 @@ export class DatabaseIndexesService implements OnApplicationBootstrap {
 
 	async onApplicationBootstrap() {
 		await this.dataSource.query('CREATE EXTENSION IF NOT EXISTS pg_trgm;');
+		await this.dataSource.query('DROP INDEX IF EXISTS idx_links_user_code;');
 
 		await this.dataSource.query(
 			'CREATE INDEX IF NOT EXISTS idx_links_code_trgm ON links USING GIN (code gin_trgm_ops);',
