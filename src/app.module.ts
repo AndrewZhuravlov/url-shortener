@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { validate } from './env.validation';
 import { DatabaseModule } from './infrastructure/database.module';
 import { AppLoggerModule } from './infrastructure/logger.module';
+import { LinksModule } from './links/links.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -16,6 +17,7 @@ import { UsersModule } from './users/users.module';
 		AppLoggerModule,
 		DatabaseModule,
 		UsersModule,
+		LinksModule,
 		AuthModule,
 	],
 	controllers: [AppController],

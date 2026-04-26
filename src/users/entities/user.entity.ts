@@ -2,10 +2,11 @@ import {
 	Column,
 	CreateDateColumn,
 	Entity,
+	OneToMany,
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from 'typeorm';
-// import { Link } from '../../links/entities/link.entity';
+import { Link } from '../../links/entities/link.entity';
 
 @Entity('users')
 export class User {
@@ -24,7 +25,9 @@ export class User {
 	@UpdateDateColumn({ name: 'updated_at' })
 	updatedAt: Date;
 
-	//
-	// @OneToMany(() => Link, (link) => link.user)
-	// links: Link[];
+	@OneToMany(
+		() => Link,
+		(link) => link.user,
+	)
+	links: Link[];
 }
